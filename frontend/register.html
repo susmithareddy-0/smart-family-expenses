@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Smart Family Expense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b141a;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --text-muted: #9eb1bc;
+      --accent-green: #00a884;
+      --accent-green-hover: #00c49a;
+      --accent-red: #f87171;
+      --radius-lg: 22px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(at 12% 18%, rgba(0, 168, 132, 0.25) 0px, transparent 50%),
+        radial-gradient(at 88% 12%, rgba(56, 189, 248, 0.2) 0px, transparent 48%),
+        radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.14) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1.65rem;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #00a884, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(0, 168, 132, 0.35);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 1.1rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      margin-top: 0.4rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 20, 26, 0.6);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.22);
+    }
+
+    button.primary {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.82rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #00a884, #059669);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button.primary:hover {
+      background: linear-gradient(135deg, #00c49a, #10b981);
+      box-shadow: 0 8px 20px rgba(0, 168, 132, 0.32);
+      transform: translateY(-1px);
+    }
+
+    button.primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 0.85rem;
+      font-size: 0.85rem;
+      min-height: 1.2em;
+      text-align: center;
+    }
+    .status.err { color: var(--accent-red); }
+    .status.ok { color: #34d399; }
+
+    .footer-link {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-link a {
+      color: var(--accent-green);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div>
+        <h1>Create Account</h1>
+        <div class="subtitle">Start tracking your family budget</div>
+      </div>
+    </div>
+
+    <form id="registerForm">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" placeholder="e.g. Susmitha Reddy" required />
+
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Create a strong password" required />
+
+      <button type="submit" id="registerBtn" class="primary">Create Account</button>
+      <div id="status" class="status"></div>
+    </form>
+
+    <div class="footer-link">
+      Already have an account? <a href="/index.html">Sign in</a>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const full_name = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const statusEl = document.getElementById("status");
+      const btn = document.getElementById("registerBtn");
+
+      btn.disabled = true;
+      statusEl.textContent = "Creating account...";
+      statusEl.className = "status";
+
+      try {
+        const res = await fetch(`${API}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name, email, password })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Registration failed.");
+        }
+
+        statusEl.textContent = "Account created! Redirecting to login...";
+        statusEl.className = "status ok";
+        setTimeout(() => { window.location.href = "/index.html"; }, 1200);
+      } catch (err) {
+        statusEl.textContent = err.message || "Could not connect to server.";
+        statusEl.className = "status err";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

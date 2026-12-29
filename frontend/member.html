@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Details — Smart Family Expense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b141a;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --text-muted: #9eb1bc;
+      --accent-green: #00a884;
+      --accent-green-hover: #00c49a;
+      --accent-blue: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(at 8% 12%, rgba(0, 168, 132, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 8%, rgba(56, 189, 248, 0.18) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      padding: 1.1rem 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00a884, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 168, 132, 0.35);
+    }
+
+    h1 { font-family: "Plus Jakarta Sans", sans-serif; margin: 0; font-size: 1.4rem; font-weight: 700; }
+    .subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      text-decoration: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.18s ease;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 1.1rem; margin-bottom: 1.5rem; }
+
+    .stat {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent-blue); }
+    .stat.green::before { background: var(--accent-green); }
+    .stat.amber::before { background: var(--accent-amber); }
+    .stat.red::before { background: var(--accent-red); }
+
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.45rem; font-weight: 700; margin-top: 0.4rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.35rem; }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    h2 { font-family: "Plus Jakarta Sans", sans-serif; margin: 0 0 0.35rem 0; font-size: 1.15rem; font-weight: 700; }
+    label { display: block; margin-top: 1rem; font-size: 0.83rem; font-weight: 500; color: var(--text-muted); }
+
+    input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.35rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 20, 26, 0.6);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.2); }
+
+    button.primary {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent-green);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    button.primary:hover { background: var(--accent-green-hover); }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status { margin-top: 0.6rem; font-size: 0.85rem; min-height: 1.2em; }
+    .status.ok { color: #34d399; }
+    .status.err { color: #f87171; }
+
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .pos { color: #34d399; }
+    .neg { color: #f87171; }
+    .empty-row { color: var(--text-muted); text-align: center; padding: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="avatar" id="memberAvatar">?</div>
+        <div>
+          <h1 id="pageTitle">Member Details</h1>
+          <div class="subtitle">Personal Salary, 25% Savings &amp; Daily Expenses</div>
+        </div>
+      </div>
+      <a id="backLink" class="back-btn" href="/dashboard.html">&larr; Back to Family Overview</a>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Monthly Salary</div>
+        <div class="stat-value" id="statSalary">₹0.00</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">25% Mandatory Savings</div>
+        <div class="stat-value" id="statSavings">₹0.00</div>
+      </div>
+      <div class="stat amber">
+        <div class="stat-label">75% Spendable Limit</div>
+        <div class="stat-value" id="statLimit">₹0.00</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value" id="statExpenses">₹0.00</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">Remaining Safe-to-Spend</div>
+        <div class="stat-value" id="statRemaining">₹0.00</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="glass-card">
+        <h2 id="salaryHeading">Update Monthly Salary</h2>
+        <label for="incAmount">Monthly Salary (₹)</label>
+        <input type="number" id="incAmount" placeholder="50000" min="0" step="0.01" />
+        <label for="incSource">Source</label>
+        <input type="text" id="incSource" value="Salary" placeholder="Salary / Bonus" />
+        <label for="incDate">Date</label>
+        <input type="date" id="incDate" />
+        <button id="saveSalaryBtn" class="primary" onclick="saveSalary()">Save Salary</button>
+        <div id="incStatus" class="status"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2 id="expenseHeading">Add Daily Expense</h2>
+        <label for="expAmount">Amount (₹)</label>
+        <input type="number" id="expAmount" placeholder="500" min="0" step="0.01" />
+        <label for="expDate">Date</label>
+        <input type="date" id="expDate" />
+        <label for="expDesc">Description</label>
+        <input type="text" id="expDesc" placeholder="Food / Travel / Shopping" />
+        <button id="saveExpBtn" class="primary" onclick="addExpense()">Save Expense</button>
+        <div id="expStatus" class="status"></div>
+      </div>
+    </div>
+
+    <div class="glass-card" style="margin-top: 1.5rem;">
+      <h2 id="historyHeading">Expense History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTable">
+            <tr><td colspan="3" class="empty-row">Loading expenses...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/index.html";
+
+    const params = new URLSearchParams(window.location.search);
+    const familyId = params.get("family_id");
+    const memberName = params.get("member");
+
+    if (!familyId || !memberName) window.location.href = "/dashboard.html";
+
+    document.title = `${memberName} — Smart Family Expense`;
+    document.getElementById("memberAvatar").textContent = memberName.trim().charAt(0).toUpperCase() || "?";
+    document.getElementById("pageTitle").textContent = `${memberName}'s Financial Page`;
+    document.getElementById("salaryHeading").textContent = `${memberName}'s Monthly Salary`;
+    document.getElementById("expenseHeading").textContent = `Add Daily Expense for ${memberName}`;
+    document.getElementById("historyHeading").textContent = `${memberName}'s Expense History`;
+    document.getElementById("backLink").href = `/dashboard.html?family_id=${encodeURIComponent(familyId)}`;
+
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("incDate").value = today;
+    document.getElementById("expDate").value = today;
+
+    const getHeaders = () => ({
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    });
+
+    function getSalaries() {
+      try { return JSON.parse(localStorage.getItem(`salaries_${familyId}`) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveSalaries(map) {
+      localStorage.setItem(`salaries_${familyId}`, JSON.stringify(map));
+    }
+
+    function parseExpense(desc) {
+      const raw = desc || "";
+      const match = raw.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (match) return { member: match[1].trim(), text: match[2].trim() || "-" };
+      return { member: "", text: raw || "-" };
+    }
+
+    function setStatus(id, msg, isError = false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `status ${isError ? "err" : "ok"}`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function updateStats(spent) {
+      const salary = Number(getSalaries()[memberName] || 0);
+      const save25 = salary * 0.25;
+      const limit = salary * 0.75;
+      const remaining = limit - spent;
+
+      document.getElementById("statSalary").textContent = `₹${salary.toFixed(2)}`;
+      document.getElementById("statSavings").textContent = `₹${save25.toFixed(2)}`;
+      document.getElementById("statLimit").textContent = `₹${limit.toFixed(2)}`;
+      document.getElementById("statExpenses").textContent = `₹${spent.toFixed(2)}`;
+      const remEl = document.getElementById("statRemaining");
+      remEl.textContent = `₹${remaining.toFixed(2)}`;
+      remEl.className = `stat-value ${remaining >= 0 ? "pos" : "neg"}`;
+    }
+
+    async function saveSalary() {
+      const amount = parseFloat(document.getElementById("incAmount").value);
+      const sourceText = document.getElementById("incSource").value.trim() || "Salary";
+      const income_date = document.getElementById("incDate").value;
+      if (isNaN(amount) || amount <= 0) return setStatus("incStatus", "Please enter a valid salary amount.", true);
+      if (!income_date) return setStatus("incStatus", "Please select a date.", true);
+
+      const btn = document.getElementById("saveSalaryBtn");
+      btn.disabled = true;
+      setStatus("incStatus", "Saving...");
+
+      try {
+        const res = await fetch(`${API}/income/`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify({ family_id: familyId, amount, source: `[${memberName}] ${sourceText}`, income_date })
+        });
+        if (res.status === 401) { localStorage.removeItem("token"); window.location.href = "/index.html"; return; }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || "Failed to save salary."); }
+
+        const salaries = getSalaries();
+        salaries[memberName] = amount;
+        saveSalaries(salaries);
+        setStatus("incStatus", `Saved! 25% mandatory savings: ₹${(amount * 0.25).toFixed(2)}`);
+        document.getElementById("incAmount").value = "";
+        await loadMemberExpenses();
+      } catch (e) {
+        setStatus("incStatus", e.message || "Could not connect to server.", true);
+      } finally { btn.disabled = false; }
+    }
+
+    async function addExpense() {
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const expense_date = document.getElementById("expDate").value;
+      const desc = document.getElementById("expDesc").value.trim();
+      if (isNaN(amount) || amount <= 0) return setStatus("expStatus", "Please enter a valid expense amount.", true);
+      if (!expense_date) return setStatus("expStatus", "Please select a date.", true);
+
+      const btn = document.getElementById("saveExpBtn");
+      btn.disabled = true;
+      setStatus("expStatus", "Saving...");
+
+      try {
+        const res = await fetch(`${API}/expenses/`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify({
+            family_id: familyId, amount, category_id: 3, visibility: "shared",
+            expense_date, description: `[${memberName}] ${desc || "Daily expense"}`
+          })
+        });
+        if (res.status === 401) { localStorage.removeItem("token"); window.location.href = "/index.html"; return; }
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || "Failed to save expense."); }
+
+        setStatus("expStatus", "Expense saved!");
+        document.getElementById("expAmount").value = "";
+        document.getElementById("expDesc").value = "";
+        await loadMemberExpenses();
+      } catch (e) {
+        setStatus("expStatus", e.message || "Could not connect to server.", true);
+      } finally { btn.disabled = false; }
+    }
+
+    async function loadMemberExpenses() {
+      const tbody = document.getElementById("expensesTable");
+      try {
+        const res = await fetch(`${API}/expenses/?family_id=${encodeURIComponent(familyId)}`, { headers: getHeaders() });
+        if (res.status === 401) { localStorage.removeItem("token"); window.location.href = "/index.html"; return; }
+        if (!res.ok) throw new Error("Could not load expenses.");
+
+        const all = await res.json();
+        const mine = all.filter(e => parseExpense(e.description).member === memberName);
+        const totalSpent = mine.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+        if (mine.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty-row">No expenses logged for ${escapeHtml(memberName)} yet.</td></tr>`;
+        } else {
+          tbody.innerHTML = mine.map(e => {
+            const { text } = parseExpense(e.description);
+            return `<tr><td>${escapeHtml(e.expense_date || "-")}</td><td>${escapeHtml(text)}</td><td>₹${Number(e.amount || 0).toFixed(2)}</td></tr>`;
+          }).join("");
+        }
+        updateStats(totalSpent);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-row" style="color:#f87171;">${escapeHtml(e.message)}</td></tr>`;
+        updateStats(0);
+      }
+    }
+
+    updateStats(0);
+    loadMemberExpenses();
+  </script>
+</body>
+</html>

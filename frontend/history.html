@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly History — Smart Family Expense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b141a;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --text-muted: #9eb1bc;
+      --accent-green: #00a884;
+      --accent-green-hover: #00c49a;
+      --accent-blue: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(at 8% 12%, rgba(0, 168, 132, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 8%, rgba(56, 189, 248, 0.18) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header.navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00a884, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 168, 132, 0.35);
+    }
+    h1 { font-family: "Plus Jakarta Sans", sans-serif; margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+    .nav-links { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .nav-link:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
+    .nav-link.active {
+      color: #fff;
+      background: rgba(0, 168, 132, 0.22);
+      border-color: rgba(0, 168, 132, 0.45);
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .logout-btn:hover { background: rgba(239, 68, 68, 0.28); color: #fff; }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      margin-bottom: 1.5rem;
+    }
+
+    h2 { font-family: "Plus Jakarta Sans", sans-serif; margin: 0 0 0.35rem 0; font-size: 1.15rem; font-weight: 700; }
+    .section-desc { margin: 0 0 1.1rem 0; font-size: 0.85rem; color: var(--text-muted); }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem; }
+    select, input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 20, 26, 0.6);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.2); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent-blue); }
+    .stat.green::before { background: var(--accent-green); }
+    .stat.red::before { background: var(--accent-red); }
+    .stat.amber::before { background: var(--accent-amber); }
+
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; }
+
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .pos { color: #34d399; }
+    .neg { color: #f87171; }
+    .empty-row { color: var(--text-muted); text-align: center; padding: 1.5rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <h1>Smart Family Expense</h1>
+          <div class="subtitle">Monthly History &amp; Financial Archive</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link" href="/dashboard.html">Dashboard</a>
+        <a class="nav-link active" href="/history.html">History</a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </nav>
+    </header>
+
+    <div class="glass-card">
+      <h2>Filter Monthly Data</h2>
+      <div class="filters">
+        <div>
+          <label for="familySelect">Active Family</label>
+          <select id="familySelect"></select>
+        </div>
+        <div>
+          <label for="monthFilter">Month</label>
+          <select id="monthFilter">
+            <option value="all">All Months</option>
+          </select>
+        </div>
+        <div>
+          <label for="memberFilter">Family Member</label>
+          <select id="memberFilter">
+            <option value="all">All Members</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Logged Expenses Count</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-label">Total Expenses (Filtered)</div>
+        <div class="stat-value" id="statSpent">₹0.00</div>
+      </div>
+      <div class="stat amber">
+        <div class="stat-label">Average Expense Entry</div>
+        <div class="stat-value" id="statAvg">₹0.00</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">Active Months Recorded</div>
+        <div class="stat-value" id="statMonths">0</div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h2>Monthly Spending Trend</h2>
+      <p class="section-desc">Total family expenses grouped month by month.</p>
+      <div class="chart-wrap">
+        <canvas id="historyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h2>Month-by-Month Summary</h2>
+      <p class="section-desc">Aggregated totals for every recorded month.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Entries</th>
+              <th>Total Spent</th>
+              <th>Top Spender</th>
+            </tr>
+          </thead>
+          <tbody id="monthlySummaryBody">
+            <tr><td colspan="4" class="empty-row">Loading monthly summary...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h2>Detailed Expense History</h2>
+      <p class="section-desc">Every recorded member transaction matching your filters above.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Month</th>
+              <th>Member</th>
+              <th>Description</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="5" class="empty-row">Loading history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/index.html";
+
+    let allExpenses = [];
+    let historyChartInstance = null;
+
+    const getHeaders = () => ({
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    });
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/index.html";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function parseExpense(desc) {
+      const raw = desc || "";
+      const match = raw.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (match) return { member: match[1].trim(), text: match[2].trim() || "-" };
+      return { member: null, text: raw || "-" };
+    }
+
+    function getMonthKey(dateStr) {
+      if (!dateStr || dateStr.length < 7) return "Unknown";
+      return dateStr.slice(0, 7);
+    }
+
+    function formatMonthLabel(monthKey) {
+      if (!/^\d{4}-\d{2}$/.test(monthKey)) return monthKey;
+      const [y, m] = monthKey.split("-");
+      const date = new Date(Number(y), Number(m) - 1, 1);
+      return date.toLocaleString("en-IN", { month: "long", year: "numeric" });
+    }
+
+    function getMembers(fid) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(`members_${fid}`) || "null");
+        if (saved && saved.length) return saved;
+      } catch {}
+      return ["Dad", "Mom", "Daughter 1", "Daughter 2"];
+    }
+
+    function populateFilters(fid) {
+      const members = getMembers(fid);
+      const memberSel = document.getElementById("memberFilter");
+      const currentMember = memberSel.value;
+      memberSel.innerHTML = `<option value="all">All Members</option>` +
+        members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      if ([...memberSel.options].some(o => o.value === currentMember)) {
+        memberSel.value = currentMember;
+      }
+
+      const monthsSet = new Set();
+      allExpenses.forEach(e => {
+        const { member } = parseExpense(e.description);
+        if (member) monthsSet.add(getMonthKey(e.expense_date));
+      });
+      const months = [...monthsSet].sort().reverse();
+      const monthSel = document.getElementById("monthFilter");
+      const currentMonth = monthSel.value;
+      monthSel.innerHTML = `<option value="all">All Months</option>` +
+        months.map(mk => `<option value="${mk}">${formatMonthLabel(mk)} (${mk})</option>`).join("");
+      if ([...monthSel.options].some(o => o.value === currentMonth)) {
+        monthSel.value = currentMonth;
+      }
+    }
+
+    function renderChart(monthTotalsMap) {
+      const ctx = document.getElementById("historyChart").getContext("2d");
+      const keys = Object.keys(monthTotalsMap).sort();
+      const labels = keys.map(formatMonthLabel);
+      const values = keys.map(k => Number(monthTotalsMap[k].total.toFixed(2)));
+
+      if (historyChartInstance) {
+        historyChartInstance.data.labels = labels;
+        historyChartInstance.data.datasets[0].data = values;
+        historyChartInstance.update();
+        return;
+      }
+
+      historyChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Monthly Expenses (₹)",
+            data: values,
+            backgroundColor: "rgba(0, 168, 132, 0.85)",
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#d1dce3", font: { family: "Inter, sans-serif" } } },
+            tooltip: {
+              backgroundColor: "rgba(11, 20, 26, 0.92)",
+              titleColor: "#fff",
+              bodyColor: "#e2e8f0",
+              borderColor: "rgba(255,255,255,0.12)",
+              borderWidth: 1,
+              callbacks: { label: (c) => `Total Spent: ₹${Number(c.raw).toFixed(2)}` }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#9eb1bc" }, grid: { color: "rgba(255,255,255,0.05)" } },
+            y: { beginAtZero: true, ticks: { color: "#9eb1bc", callback: v => `₹${v}` }, grid: { color: "rgba(255,255,255,0.06)" } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      const monthFilter = document.getElementById("monthFilter").value;
+      const memberFilter = document.getElementById("memberFilter").value;
+
+      const tagged = allExpenses
+        .map(e => {
+          const parsed = parseExpense(e.description);
+          return {
+            ...e,
+            member: parsed.member,
+            cleanDesc: parsed.text,
+            monthKey: getMonthKey(e.expense_date)
+          };
+        })
+        .filter(e => e.member !== null);
+
+      const filtered = tagged.filter(e => {
+        if (monthFilter !== "all" && e.monthKey !== monthFilter) return false;
+        if (memberFilter !== "all" && e.member !== memberFilter) return false;
+        return true;
+      });
+
+      const totalSpent = filtered.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const avgSpent = filtered.length ? totalSpent / filtered.length : 0;
+      const distinctMonths = new Set(filtered.map(e => e.monthKey)).size;
+
+      document.getElementById("statCount").textContent = filtered.length;
+      document.getElementById("statSpent").textContent = `₹${totalSpent.toFixed(2)}`;
+      document.getElementById("statAvg").textContent = `₹${avgSpent.toFixed(2)}`;
+      document.getElementById("statMonths").textContent = distinctMonths;
+
+      const monthMap = {};
+      filtered.forEach(e => {
+        if (!monthMap[e.monthKey]) {
+          monthMap[e.monthKey] = { count: 0, total: 0, byMember: {} };
+        }
+        monthMap[e.monthKey].count += 1;
+        monthMap[e.monthKey].total += Number(e.amount || 0);
+        monthMap[e.monthKey].byMember[e.member] = (monthMap[e.monthKey].byMember[e.member] || 0) + Number(e.amount || 0);
+      });
+
+      const summaryBody = document.getElementById("monthlySummaryBody");
+      const sortedMonths = Object.keys(monthMap).sort().reverse();
+      if (sortedMonths.length === 0) {
+        summaryBody.innerHTML = `<tr><td colspan="4" class="empty-row">No monthly expenses recorded yet.</td></tr>`;
+      } else {
+        summaryBody.innerHTML = sortedMonths.map(mk => {
+          const info = monthMap[mk];
+          let topMember = "-";
+          let topAmt = -1;
+          for (const [m, amt] of Object.entries(info.byMember)) {
+            if (amt > topAmt) { topAmt = amt; topMember = `${m} (₹${amt.toFixed(2)})`; }
+          }
+          return `
+            <tr>
+              <td><strong>${formatMonthLabel(mk)}</strong></td>
+              <td>${info.count}</td>
+              <td class="neg">₹${info.total.toFixed(2)}</td>
+              <td>${escapeHtml(topMember)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const tbody = document.getElementById("historyTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-row">No expense records match the selected filters.</td></tr>`;
+      } else {
+        const sortedTx = [...filtered].sort((a, b) => (b.expense_date || "").localeCompare(a.expense_date || ""));
+        tbody.innerHTML = sortedTx.map(e => `
+          <tr>
+            <td>${escapeHtml(e.expense_date || "-")}</td>
+            <td>${formatMonthLabel(e.monthKey)}</td>
+            <td><span class="badge">${escapeHtml(e.member)}</span></td>
+            <td>${escapeHtml(e.cleanDesc)}</td>
+            <td class="neg">₹${Number(e.amount || 0).toFixed(2)}</td>
+          </tr>
+        `).join("");
+      }
+
+      renderChart(monthMap);
+    }
+
+    async function loadFamilies() {
+      const res = await fetch(`${API}/families/`, { headers: getHeaders() });
+      if (res.status === 401) { logout(); return; }
+      const families = await res.json();
+      const select = document.getElementById("familySelect");
+      select.innerHTML = families.map(f => `<option value="${f.id}">${escapeHtml(f.name)} (Code: ${f.join_code})</option>`).join("");
+      if (families.length > 0) {
+        await loadExpenses();
+      }
+    }
+
+    async function loadExpenses() {
+      const fid = document.getElementById("familySelect").value;
+      if (!fid) return;
+      const res = await fetch(`${API}/expenses/?family_id=${encodeURIComponent(fid)}`, { headers: getHeaders() });
+      if (res.status === 401) { logout(); return; }
+      allExpenses = await res.json();
+      populateFilters(fid);
+      renderAll();
+    }
+
+    document.getElementById("familySelect").addEventListener("change", loadExpenses);
+    document.getElementById("monthFilter").addEventListener("change", renderAll);
+    document.getElementById("memberFilter").addEventListener("change", renderAll);
+
+    loadFamilies();
+  </script>
+</body>
+</html>

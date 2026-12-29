@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Overview — Smart Family Expense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b141a;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --text-muted: #9eb1bc;
+      --accent-green: #00a884;
+      --accent-green-hover: #00c49a;
+      --accent-blue: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(at 8% 12%, rgba(0, 168, 132, 0.22) 0px, transparent 48%),
+        radial-gradient(at 92% 8%, rgba(56, 189, 248, 0.18) 0px, transparent 46%),
+        radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header.navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00a884, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 168, 132, 0.35);
+    }
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+    .nav-links { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .nav-link:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
+    .nav-link.active {
+      color: #fff;
+      background: rgba(0, 168, 132, 0.22);
+      border-color: rgba(0, 168, 132, 0.45);
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .logout-btn:hover { background: rgba(239, 68, 68, 0.28); color: #fff; transform: translateY(-1px); }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      margin: 0 0 0.35rem 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-desc { margin: 0 0 1.1rem 0; font-size: 0.85rem; color: var(--text-muted); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .stat:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.24); }
+    .stat::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--accent-blue);
+    }
+    .stat.green::before { background: var(--accent-green); }
+    .stat.amber::before { background: var(--accent-amber); }
+    .stat.red::before { background: var(--accent-red); }
+
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.55rem; font-weight: 700; margin-top: 0.45rem; }
+
+    .member-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1.1rem;
+      margin-top: 0.5rem;
+    }
+
+    .member-card {
+      background: rgba(11, 20, 26, 0.48);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+    .member-card:hover {
+      border-color: rgba(0, 168, 132, 0.55);
+      background: rgba(17, 27, 33, 0.65);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .member-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; gap: 0.5rem; }
+    .member-identity { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 168, 132, 0.85), rgba(56, 189, 248, 0.85));
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .member-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions { display: inline-flex; align-items: center; gap: 0.2rem; }
+    .icon-btn { background: transparent; border: none; cursor: pointer; font-size: 0.95rem; padding: 0.3rem 0.4rem; border-radius: 8px; transition: background 0.15s; }
+    .edit-btn { color: var(--accent-blue); }
+    .edit-btn:hover { background: rgba(56, 189, 248, 0.16); }
+    .remove-btn { color: var(--accent-red); font-size: 1.15rem; line-height: 1; }
+    .remove-btn:hover { background: rgba(248, 113, 113, 0.16); }
+
+    .member-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between; padding: 0.12rem 0; }
+    .member-meta span:last-child { font-weight: 600; color: var(--text-main); }
+
+    .open-btn {
+      margin-top: 0.7rem;
+      text-align: center;
+      background: linear-gradient(135deg, #00a884, #059669);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.18s ease;
+    }
+    .open-btn:hover { background: linear-gradient(135deg, #00c49a, #10b981); box-shadow: 0 6px 16px rgba(0, 168, 132, 0.32); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.35rem; margin-top: 1.5rem; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    label { display: block; margin-top: 1rem; font-size: 0.83rem; font-weight: 500; color: var(--text-muted); }
+
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.35rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 20, 26, 0.6);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus, select:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.2); }
+
+    button.primary {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent-green);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    button.primary:hover { background: var(--accent-green-hover); }
+
+    button.secondary {
+      margin-top: 0.75rem;
+      width: 100%;
+      padding: 0.68rem 1rem;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    button.secondary:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
+
+    .join-box {
+      background: rgba(11, 20, 26, 0.55);
+      border: 1px solid var(--glass-border);
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-sm);
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .join-box strong { color: var(--accent-green); letter-spacing: 0.08em; font-family: "Plus Jakarta Sans", sans-serif; }
+
+    .status { margin-top: 0.6rem; font-size: 0.85rem; color: #4ade80; min-height: 1.2em; }
+
+    .table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    tr.total-row td {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      color: var(--accent-blue);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: none;
+      padding-top: 1rem;
+    }
+    .pos { color: #34d399 !important; }
+    .neg { color: #f87171 !important; }
+
+    a.inline-link { color: var(--accent-green); text-decoration: none; font-weight: 600; margin-right: 0.75rem; }
+    a.inline-link:hover { text-decoration: underline; }
+    button.text-edit { background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: inherit; font-size: 0.85rem; padding: 0; }
+    button.text-edit:hover { color: var(--text-main); text-decoration: underline; }
+
+    .chart-wrap { position: relative; height: 300px; width: 100%; margin-top: 0.5rem; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 12, 16, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.25rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: rgba(17, 27, 33, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+      animation: modalIn 0.18s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-title { font-family: "Plus Jakarta Sans", sans-serif; margin: 0 0 0.35rem 0; font-size: 1.2rem; }
+    .modal-sub { margin: 0 0 1.1rem 0; font-size: 0.88rem; color: var(--text-muted); }
+    .modal-error { color: var(--accent-red); font-size: 0.84rem; margin-top: 0.5rem; min-height: 1.1em; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.4rem; }
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid var(--glass-border);
+      padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); font-family: inherit; font-weight: 600; cursor: pointer;
+    }
+    .btn-cancel:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-save {
+      background: var(--accent-green); color: #fff; border: none;
+      padding: 0.6rem 1.25rem; border-radius: var(--radius-sm); font-family: inherit; font-weight: 600; cursor: pointer;
+    }
+    .btn-save:hover { background: var(--accent-green-hover); }
+    .btn-danger {
+      background: #ef4444; color: #fff; border: none;
+      padding: 0.6rem 1.25rem; border-radius: var(--radius-sm); font-family: inherit; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <h1>Smart Family Expense</h1>
+          <div class="subtitle">Shared Household Budget &amp; 40% Mandatory Savings Rule</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="/dashboard.html">Dashboard</a>
+        <a class="nav-link" href="/history.html">History</a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </nav>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Total Family Salary</div>
+        <div class="stat-value" id="statSalary">₹0.00</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">40% Mandatory Savings</div>
+        <div class="stat-value" id="statSavings">₹0.00</div>
+      </div>
+      <div class="stat amber">
+        <div class="stat-label">60% Spendable Budget</div>
+        <div class="stat-value" id="statLimit">₹0.00</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-label">Total Family Expenses</div>
+        <div class="stat-value" id="statExpenses">₹0.00</div>
+      </div>
+      <div class="stat green">
+        <div class="stat-label">Remaining Safe-to-Spend</div>
+        <div class="stat-value" id="statRemaining">₹0.00</div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <h2>Family Members</h2>
+      <p class="section-desc">Open any member's dedicated page to log salaries and daily expenses, or click ✎ to rename.</p>
+      <div id="memberCards" class="member-cards"></div>
+    </div>
+
+    <div class="glass-card" style="margin-top: 1.5rem;">
+      <h2>Total Family Summary</h2>
+      <p class="section-desc">Combined calculation across every member with the 40% savings rule applied automatically.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Monthly Salary</th>
+              <th>40% Target Savings</th>
+              <th>60% Spendable Limit</th>
+              <th>Expenses Spent</th>
+              <th>Remaining</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="glass-card">
+        <h2>Manage Family &amp; Members</h2>
+        <p class="section-desc">Switch groups, share your join code, or add new family members.</p>
+
+        <label for="familySelect">Active Family</label>
+        <select id="familySelect"></select>
+        <div class="join-box">
+          <span>Join Code</span>
+          <strong id="joinCodeText">-</strong>
+        </div>
+
+        <label for="newMemberName">Add New Member</label>
+        <input type="text" id="newMemberName" placeholder="e.g. Grandmother" />
+        <button class="secondary" onclick="addMember()">+ Add Member</button>
+
+        <label for="familyName" style="margin-top: 1.25rem;">Create New Family Group</label>
+        <input type="text" id="familyName" placeholder="e.g. Reddy Family" />
+        <button class="primary" onclick="createFamily()">Create Family</button>
+        <div id="familyStatus" class="status"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2>Real-Time Member Comparison</h2>
+        <p class="section-desc">Live breakdown of each member's Salary, 40% Savings Target, and Expenses Spent.</p>
+        <div class="chart-wrap">
+          <canvas id="membersChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Edit Member Modal -->
+  <div id="editModal" class="modal-overlay" onclick="if (event.target === this) closeEditModal()">
+    <div class="modal-box">
+      <h3 class="modal-title">Edit Member Name</h3>
+      <p class="modal-sub" id="editModalSub">Rename this family member below.</p>
+      <label for="editMemberInput">New Name</label>
+      <input type="text" id="editMemberInput" placeholder="Enter new name" />
+      <div id="editModalError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-save" onclick="confirmEditMember()">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Remove Member Modal -->
+  <div id="removeModal" class="modal-overlay" onclick="if (event.target === this) closeRemoveModal()">
+    <div class="modal-box">
+      <h3 class="modal-title">Remove Member?</h3>
+      <p class="modal-sub" id="removeModalText">Are you sure you want to remove this member from the family view?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeRemoveModal()">Cancel</button>
+        <button class="btn-danger" onclick="confirmRemoveMember()">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/index.html";
+
+    const SAVINGS_RATE = 0.40;
+    const SPEND_RATE = 0.60;
+
+    let currentFamilies = [];
+    let currentExpenses = [];
+    let editingOldName = null;
+    let removingName = null;
+    let memberChartInstance = null;
+
+    const headers = () => ({
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    });
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/index.html";
+    }
+
+    function getFamilyId() {
+      return document.getElementById("familySelect").value;
+    }
+
+    function getMembers(familyId) {
+      const key = `members_${familyId}`;
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved && saved.length) return saved;
+      const defaults = ["Dad", "Mom", "Daughter 1", "Daughter 2"];
+      localStorage.setItem(key, JSON.stringify(defaults));
+      return defaults;
+    }
+
+    function saveMembers(familyId, list) {
+      localStorage.setItem(`members_${familyId}`, JSON.stringify(list));
+    }
+
+    function getSalaries(familyId) {
+      return JSON.parse(localStorage.getItem(`salaries_${familyId}`) || "{}");
+    }
+
+    function saveSalaries(familyId, map) {
+      localStorage.setItem(`salaries_${familyId}`, JSON.stringify(map));
+    }
+
+    function memberUrl(fid, name) {
+      return `/member.html?family_id=${encodeURIComponent(fid)}&member=${encodeURIComponent(name)}`;
+    }
+
+    function openMemberPage(fid, name) {
+      window.location.href = memberUrl(fid, name);
+    }
+
+    function parseExpense(desc) {
+      const raw = desc || "";
+      const match = raw.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (match) return { member: match[1].trim(), text: match[2].trim() || "-" };
+      return { member: null, text: raw || "-" };
+    }
+
+    function addMember() {
+      const fid = getFamilyId();
+      const name = document.getElementById("newMemberName").value.trim();
+      if (!fid || !name) return;
+      const members = getMembers(fid);
+      if (!members.includes(name)) {
+        members.push(name);
+        saveMembers(fid, members);
+      }
+      document.getElementById("newMemberName").value = "";
+      renderAll();
+    }
+
+    function editMember(oldName) {
+      editingOldName = oldName;
+      document.getElementById("editModalSub").textContent = `Updating name for "${oldName}"`;
+      document.getElementById("editModalError").textContent = "";
+      const input = document.getElementById("editMemberInput");
+      input.value = oldName;
+      document.getElementById("editModal").classList.add("open");
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("open");
+      editingOldName = null;
+    }
+
+    function confirmEditMember() {
+      const fid = getFamilyId();
+      if (!fid || !editingOldName) return;
+      const trimmed = document.getElementById("editMemberInput").value.trim();
+      const errEl = document.getElementById("editModalError");
+
+      if (!trimmed) { errEl.textContent = "Please enter a valid name."; return; }
+      if (trimmed === editingOldName) { closeEditModal(); return; }
+
+      const members = getMembers(fid);
+      if (members.includes(trimmed)) { errEl.textContent = "A member with that name already exists."; return; }
+
+      const idx = members.indexOf(editingOldName);
+      if (idx !== -1) {
+        members[idx] = trimmed;
+        saveMembers(fid, members);
+      }
+
+      const salaries = getSalaries(fid);
+      if (salaries[editingOldName] !== undefined) {
+        salaries[trimmed] = salaries[editingOldName];
+        delete salaries[editingOldName];
+        saveSalaries(fid, salaries);
+      }
+
+      closeEditModal();
+      renderAll();
+    }
+
+    function removeMember(name) {
+      removingName = name;
+      document.getElementById("removeModalText").textContent = `Are you sure you want to remove "${name}" from this family view?`;
+      document.getElementById("removeModal").classList.add("open");
+    }
+
+    function closeRemoveModal() {
+      document.getElementById("removeModal").classList.remove("open");
+      removingName = null;
+    }
+
+    function confirmRemoveMember() {
+      const fid = getFamilyId();
+      if (!fid || !removingName) return;
+      const members = getMembers(fid).filter(m => m !== removingName);
+      if (members.length > 0) saveMembers(fid, members);
+      closeRemoveModal();
+      renderAll();
+    }
+
+    document.getElementById("editMemberInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") confirmEditMember();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeEditModal(); closeRemoveModal(); }
+    });
+
+    function renderChart(members, salaries, spentByMember) {
+      const canvas = document.getElementById("membersChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const salaryData = members.map(m => Number(salaries[m] || 0));
+      const savingsData = salaryData.map(s => Number((s * SAVINGS_RATE).toFixed(2)));
+      const expenseData = members.map(m => Number(spentByMember[m] || 0));
+
+      if (memberChartInstance) {
+        memberChartInstance.data.labels = members;
+        memberChartInstance.data.datasets[0].data = salaryData;
+        memberChartInstance.data.datasets[1].data = savingsData;
+        memberChartInstance.data.datasets[2].data = expenseData;
+        memberChartInstance.update();
+        return;
+      }
+
+      memberChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: members,
+          datasets: [
+            { label: "Monthly Salary (₹)", data: salaryData, backgroundColor: "rgba(56, 189, 248, 0.85)", borderRadius: 8 },
+            { label: "40% Target Savings (₹)", data: savingsData, backgroundColor: "rgba(0, 168, 132, 0.88)", borderRadius: 8 },
+            { label: "Expenses Spent (₹)", data: expenseData, backgroundColor: "rgba(248, 113, 113, 0.85)", borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#d1dce3", font: { family: "Inter, sans-serif", size: 12 }, padding: 16 } },
+            tooltip: {
+              backgroundColor: "rgba(11, 20, 26, 0.92)",
+              titleColor: "#fff",
+              bodyColor: "#e2e8f0",
+              borderColor: "rgba(255,255,255,0.12)",
+              borderWidth: 1,
+              padding: 12,
+              callbacks: { label: (ctx) => `${ctx.dataset.label}: ₹${Number(ctx.raw).toFixed(2)}` }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#9eb1bc" }, grid: { color: "rgba(255, 255, 255, 0.05)" } },
+            y: { beginAtZero: true, ticks: { color: "#9eb1bc", callback: (val) => `₹${val}` }, grid: { color: "rgba(255, 255, 255, 0.06)" } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      const fid = getFamilyId();
+      if (!fid) return;
+      const members = getMembers(fid);
+      const salaries = getSalaries(fid);
+
+      // Only count expenses tagged to active family members (starts cleanly at ₹0.00)
+      const spentByMember = {};
+      currentExpenses.forEach(e => {
+        const { member } = parseExpense(e.description);
+        if (member && members.includes(member)) {
+          spentByMember[member] = (spentByMember[member] || 0) + Number(e.amount || 0);
+        }
+      });
+
+      let totalSalary = 0, totalSavings = 0, totalLimit = 0, totalSpent = 0;
+
+      document.getElementById("memberCards").innerHTML = members.map(m => {
+        const salary = Number(salaries[m] || 0);
+        const save40 = salary * SAVINGS_RATE;
+        const spent = Number(spentByMember[m] || 0);
+        const remaining = (salary * SPEND_RATE) - spent;
+        const initial = m.trim().charAt(0).toUpperCase() || "?";
+        const safeName = m.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+        return `
+          <div class="member-card">
+            <div class="member-header">
+              <div class="member-identity">
+                <div class="avatar">${initial}</div>
+                <div class="member-name" title="${m}">${m}</div>
+              </div>
+              <span class="card-actions">
+                <button class="icon-btn edit-btn" title="Edit name" onclick="editMember('${safeName}')">✎</button>
+                <button class="icon-btn remove-btn" title="Remove member" onclick="removeMember('${safeName}')">&times;</button>
+              </span>
+            </div>
+            <div class="member-meta"><span>Salary</span><span>₹${salary.toFixed(2)}</span></div>
+            <div class="member-meta"><span>40% Savings</span><span class="pos">₹${save40.toFixed(2)}</span></div>
+            <div class="member-meta"><span>Expenses</span><span>₹${spent.toFixed(2)}</span></div>
+            <div class="member-meta"><span>Remaining</span><span class="${remaining >= 0 ? "pos" : "neg"}">₹${remaining.toFixed(2)}</span></div>
+            <button class="open-btn" onclick="openMemberPage('${fid}', '${safeName}')">Open ${m}'s Page &rarr;</button>
+          </div>
+        `;
+      }).join("");
+
+      const rows = members.map(m => {
+        const salary = Number(salaries[m] || 0);
+        const targetSave = salary * SAVINGS_RATE;
+        const limit = salary * SPEND_RATE;
+        const spent = Number(spentByMember[m] || 0);
+        const remaining = limit - spent;
+        const safeName = m.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+        totalSalary += salary;
+        totalSavings += targetSave;
+        totalLimit += limit;
+        totalSpent += spent;
+
+        return `
+          <tr>
+            <td><strong>${m}</strong></td>
+            <td>₹${salary.toFixed(2)}</td>
+            <td class="pos">₹${targetSave.toFixed(2)}</td>
+            <td>₹${limit.toFixed(2)}</td>
+            <td>₹${spent.toFixed(2)}</td>
+            <td class="${remaining >= 0 ? "pos" : "neg"}">₹${remaining.toFixed(2)}</td>
+            <td>
+              <a class="inline-link" href="${memberUrl(fid, m)}">View</a>
+              <button class="text-edit" onclick="editMember('${safeName}')">Edit</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const totalRemaining = totalLimit - totalSpent;
+      rows.push(`
+        <tr class="total-row">
+          <td>FAMILY TOTAL</td>
+          <td>₹${totalSalary.toFixed(2)}</td>
+          <td>₹${totalSavings.toFixed(2)}</td>
+          <td>₹${totalLimit.toFixed(2)}</td>
+          <td>₹${totalSpent.toFixed(2)}</td>
+          <td class="${totalRemaining >= 0 ? "pos" : "neg"}">₹${totalRemaining.toFixed(2)}</td>
+          <td></td>
+        </tr>
+      `);
+
+      document.getElementById("summaryTable").innerHTML = rows.join("");
+
+      document.getElementById("statSalary").textContent = `₹${totalSalary.toFixed(2)}`;
+      document.getElementById("statSavings").textContent = `₹${totalSavings.toFixed(2)}`;
+      document.getElementById("statLimit").textContent = `₹${totalLimit.toFixed(2)}`;
+      document.getElementById("statExpenses").textContent = `₹${totalSpent.toFixed(2)}`;
+      const remEl = document.getElementById("statRemaining");
+      remEl.textContent = `₹${totalRemaining.toFixed(2)}`;
+      remEl.className = `stat-value ${totalRemaining >= 0 ? "pos" : "neg"}`;
+
+      renderChart(members, salaries, spentByMember);
+    }
+
+    function updateJoinCode() {
+      const f = currentFamilies.find(x => x.id === getFamilyId());
+      document.getElementById("joinCodeText").textContent = f ? f.join_code : "-";
+    }
+
+    async function loadFamilies() {
+      const res = await fetch(`${API}/families/`, { headers: headers() });
+      if (res.status === 401) { logout(); return; }
+      currentFamilies = await res.json();
+      const select = document.getElementById("familySelect");
+      const savedFid = new URLSearchParams(window.location.search).get("family_id");
+      select.innerHTML = "";
+      currentFamilies.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = `${f.name} (Code: ${f.join_code})`;
+        select.appendChild(opt);
+      });
+      if (savedFid && currentFamilies.some(f => f.id === savedFid)) select.value = savedFid;
+      if (currentFamilies.length > 0) {
+        updateJoinCode();
+        await loadExpenses();
+      }
+    }
+
+    async function createFamily() {
+      const name = document.getElementById("familyName").value.trim();
+      if (!name) return;
+      const res = await fetch(`${API}/families/`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ name })
+      });
+      if (res.ok) {
+        document.getElementById("familyName").value = "";
+        document.getElementById("familyStatus").textContent = "Family created!";
+        await loadFamilies();
+      }
+    }
+
+    async function loadExpenses() {
+      const family_id = getFamilyId();
+      if (!family_id) return;
+      const res = await fetch(`${API}/expenses/?family_id=${encodeURIComponent(family_id)}`, { headers: headers() });
+      if (res.status === 401) { logout(); return; }
+      currentExpenses = await res.json();
+      renderAll();
+    }
+
+    document.getElementById("familySelect").addEventListener("change", () => {
+      updateJoinCode();
+      loadExpenses();
+    });
+
+    loadFamilies();
+  </script>
+</body>
+</html>
